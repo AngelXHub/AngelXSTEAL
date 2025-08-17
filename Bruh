@@ -1,0 +1,110 @@
+--[[  
+    📌  AngelX Steal Saiyadin
+    ✍️ Feito por: AngelX & Rafael 
+
+    ⚡ Funções:
+    - Salvar posição
+    - Teleportar para posição salva
+    - Retornar à posição anterior
+    - Ativar/Desativar NoClip
+    - Finalizar script
+--]]
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoidRoot = char:WaitForChild("HumanoidRootPart")
+
+-- Variáveis de posição
+local savedPos = nil
+local oldPos = nil
+local noclipEnabled = false
+
+-- Criar GUI
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 220, 0, 300)
+Frame.Position = UDim2.new(0.05, 0, 0.3, 0)
+Frame.BackgroundColor3 = Color3.fromRGB(30,30,30)
+Frame.Active = true
+Frame.Draggable = true
+
+local function createButton(name, posY, callback)
+    local btn = Instance.new("TextButton", Frame)
+    btn.Size = UDim2.new(1, -20, 0, 40)
+    btn.Position = UDim2.new(0, 10, 0, posY)
+    btn.BackgroundColor3 = Color3.fromRGB(50,50,50)
+    btn.TextColor3 = Color3.fromRGB(255,255,255)
+    btn.TextScaled = true
+    btn.Font = Enum.Font.SourceSansBold
+    btn.Text = name
+    
+    btn.MouseButton1Click:Connect(callback)
+end
+
+-- Funções de teleporte
+local function savePosition()
+    savedPos = humanoidRoot.CFrame
+    print("[✅] Posição salva!")
+end
+
+local function teleportSaved()
+    if savedPos then
+        oldPos = humanoidRoot.CFrame
+        humanoidRoot.CFrame = savedPos
+        print("[⚡] Teleportado para posição salva!")
+    else
+        warn("[❌] Nenhuma posição salva!")
+    end
+end
+
+local function returnOld()
+    if oldPos then
+        humanoidRoot.CFrame = oldPos
+        print("[↩️] Retornou posição anterior!")
+    else
+        warn("[❌] Nenhuma posição anterior registrada!")
+    end
+end
+
+-- Função NoClip
+local RunService = game:GetService("RunService")
+
+local function toggleNoClip()
+    noclipEnabled = not noclipEnabled
+    if noclipEnabled then
+        print("[🚀] NoClip ativado!")
+    else
+        print("[🛑] NoClip desativado!")
+    end
+end
+
+RunService.Stepped:Connect(function()
+    if noclipEnabled and player.Character then
+        for _, part in pairs(player.Character:GetDescendants()) do
+            if part:IsA("BasePart") and part.CanCollide then
+                part.CanCollide = false
+            end
+        end
+    end
+end)
+
+-- Finalizar script
+local function killScript()
+    ScreenGui:Destroy()
+    script:Destroy()
+    print("[💀] Script finalizado.")
+end
+
+-- Criar botões
+createButton("💾 Salvar Posição", 10, savePosition)
+createButton("⚡ Teleportar", 60, teleportSaved)
+createButton("↩️ Retornar", 110, returnOld)
+createButton("🚀 Ativar/Desativar NoClip", 160, toggleNoClip)
+createButton("💀 Fechar Script", 210, killScript)
+
+print([[
+--------------------------------------
+   🚀 AngelX Executado Papai
+--------------------------------------
+]])
